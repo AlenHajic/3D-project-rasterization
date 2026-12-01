@@ -3,6 +3,8 @@
 #include <cstdint>
 
 #include <d3d11_4.h>
+#include <stdexcept>
+#include <climits>
 
 class IndexBufferD3D11
 {

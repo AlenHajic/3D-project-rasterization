@@ -178,8 +178,20 @@ bool CreateVertexBuffer(ID3D11Device* device, VertexBufferD3D11& vertexBuffer)
 	return true;
 }
 
+bool CreateIndexBuffer(ID3D11Device* device, IndexBufferD3D11& indexBuffer)
+{
+	uint32_t indices[] =
+	{
+		0, 1, 2,
+		2, 1, 3
+	};
+
+	indexBuffer.Initialize(device, sizeof(indices) / sizeof(uint32_t), indices);
+	return true;
+}
+
 //Setup for everything
-bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, ID3D11InputLayout*& inputLayout,
+bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, ID3D11InputLayout*& inputLayout,
 	               ID3D11Texture2D*& texture, ID3D11ShaderResourceView*& srv, ID3D11SamplerState*& samplerState)
 {
 	std::string vShaderByteCode;
@@ -215,6 +227,12 @@ bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, ID3D11
 	if (!CreateVertexBuffer(device, vertexBuffer))
 	{
 		std::cerr << "Error creating vertex buffer!" << std::endl;
+		return false;
+	}
+
+	if (!CreateIndexBuffer(device, indexBuffer))
+	{
+		std::cerr << "Error creating index buffer!" << std::endl;
 		return false;
 	}
 

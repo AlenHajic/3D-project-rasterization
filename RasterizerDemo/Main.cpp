@@ -11,6 +11,7 @@
 #include "MatricesHelper.h"
 
 #include "VertexBufferD3D11.h"
+#include "IndexBufferD3D11.h"
 #include "ConstantBufferD3D11.h"
 
 #define _CRTDBG_MAP_ALLOC
@@ -19,7 +20,7 @@ using namespace DirectX;
 
 void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 			ID3D11DepthStencilView* dsView, D3D11_VIEWPORT& viewport, ID3D11VertexShader* vShader,
-			ID3D11PixelShader* pShader, ID3D11InputLayout* inputLayout, const VertexBufferD3D11& vertexBuffer,
+	ID3D11PixelShader* pShader, ID3D11InputLayout* inputLayout, const VertexBufferD3D11& vertexBuffer, const IndexBufferD3D11& indexBuffer,
 	       ID3D11ShaderResourceView* srv, ID3D11SamplerState* samplerState)
 {
 	float clearColour[4] = { 0, 0, 0, 0 };
@@ -32,8 +33,9 @@ void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 	ID3D11Buffer* VertexBuffer = vertexBuffer.GetBuffer();
 
 	immediateContext->IASetVertexBuffers(0, 1, &VertexBuffer, &stride, &offset);
+	immediateContext->IASetIndexBuffer(indexBuffer.GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 	immediateContext->IASetInputLayout(inputLayout);
-	immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+	immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 	immediateContext->VSSetShader(vShader, nullptr, 0);
 
@@ -47,7 +49,7 @@ void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 
 	immediateContext->OMSetRenderTargets(1, &rtv, dsView);
 
-	immediateContext->Draw(vertexBuffer.GetNrOfVertices(), 0);
+	immediateContext->DrawIndexed(static_cast<UINT>(indexBuffer.GetNrOfIndices()), 0, 0);
 }
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
@@ -87,6 +89,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	ID3D11InputLayout* inputLayout;
 
 	VertexBufferD3D11 vertexBuffer;
+	IndexBufferD3D11 indexBuffer;
+
 	ConstantBufferD3D11 VSConstBuffer;
 	ConstantBufferD3D11 PSConstBuffer;
 
@@ -98,7 +102,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	}
 
 	//setting up various things lmao
-	if (!SetupPipeline(device, vertexBuffer, vShader, pShader, inputLayout,
+	if (!SetupPipeline(device, vertexBuffer, indexBuffer, vShader, pShader, inputLayout,
 		texture, srv, samplerState))
 	{
 		std::cerr << "Failed to setup pipeline!" << std::endl;
@@ -148,7 +152,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		VSConstBuffer.UpdateBuffer(immediateContext, matrixList);
 
 		Render(immediateContext, rtv, dsView, viewport,
-			vShader, pShader, inputLayout, vertexBuffer, srv, samplerState);
+			vShader, pShader, inputLayout, vertexBuffer, indexBuffer, srv, samplerState);
 
 		swapChain->Present(0, 0);
 	}
