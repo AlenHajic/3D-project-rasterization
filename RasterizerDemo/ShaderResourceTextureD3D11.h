@@ -1,6 +1,9 @@
 #pragma once
 
 #include <d3d11_4.h>
+#include <stdexcept>
+#include "stb_image.h"
+#include<cstring>
 
 class ShaderResourceTextureD3D11
 {

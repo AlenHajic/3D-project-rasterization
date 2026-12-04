@@ -2,11 +2,8 @@
 #include <string>
 #include <iostream>
 
-
-#define STB_IMAGE_IMPLEMENTATION
 #include "PipelineHelper.h"
 #include "WindowHelper.h"
-#include "stb_image.h"
 #include "VertexBufferD3D11.h"
 
 using namespace std;
@@ -63,56 +60,9 @@ bool LoadShaders(ID3D11Device* device, ID3D11VertexShader*& vShader, ID3D11Pixel
 }
 
 //Load textures
-bool LoadTexture(ID3D11Device* device, ID3D11Texture2D*& texture, ID3D11ShaderResourceView*& srv, const char* filename)
+bool LoadTexture(ID3D11Device* device, ShaderResourceTextureD3D11& texture, const char* filename)
 {
-	int width, height, channels; 
-	unsigned char* imageData = stbi_load(filename, &width, &height, &channels, 4);
-	if (!imageData)
-	{
-		cerr << "Failed to load texture" << filename << endl;
-	}
-
-	//Texture description
-	D3D11_TEXTURE2D_DESC textureDesc
-	{
-		textureDesc.Width = width,
-		textureDesc.Height = height,
-		textureDesc.MipLevels = 1, 
-		textureDesc.ArraySize = 1, 
-		textureDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM, 
-		textureDesc.SampleDesc = {1, 0}, 
-		textureDesc.Usage = D3D11_USAGE_IMMUTABLE, 
-		textureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE,
-		//Dont need to modify CPU accses since we already did it under "usage"
-	};
-
-	//Subresrouce data
-	D3D11_SUBRESOURCE_DATA textureSubData
-	{
-		textureSubData.pSysMem = imageData, //Pointer to the our image data
-		textureSubData.SysMemPitch = width * 4, 
-		textureSubData.SysMemSlicePitch = 0
-	};
-	
-	//We create our texture
-	HRESULT hr = device->CreateTexture2D(&textureDesc, &textureSubData, &texture); //Creates 2D texture on the GPU
-	if(FAILED(hr))
-	{
-		cerr << "Failed to create texture!" << endl;
-		stbi_image_free(imageData);
-		return false;
-	}
-
-	//We create our shaderresource view
-	hr = device->CreateShaderResourceView(texture, nullptr, &srv);
-	if(FAILED(hr))
-	{
-		cerr << "Failed to create shaderresource view!" << endl;
-		texture->Release();
-		stbi_image_free(imageData);
-		return false;
-	}
-	stbi_image_free(imageData);
+	texture.Initialize(device, filename);
 
 	return true;
 }
@@ -192,7 +142,7 @@ bool CreateIndexBuffer(ID3D11Device* device, IndexBufferD3D11& indexBuffer)
 
 //Setup for everything
 bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, ID3D11InputLayout*& inputLayout,
-	               ID3D11Texture2D*& texture, ID3D11ShaderResourceView*& srv, ID3D11SamplerState*& samplerState)
+		ShaderResourceTextureD3D11& texture, ID3D11SamplerState*& samplerState)
 {
 	std::string vShaderByteCode;
 	//Load Shader
@@ -203,7 +153,7 @@ bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexB
 	}
 
 	//Load/Create texture
-	if (!LoadTexture(device, texture, srv, "HEHE.png"))
+	if (!LoadTexture(device, texture, "HEHE.png"))
 	{
 		std::cerr << "Error loading shaders!" << std::endl;
 		return false;
