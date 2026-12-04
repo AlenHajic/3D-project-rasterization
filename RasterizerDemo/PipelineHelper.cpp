@@ -68,30 +68,11 @@ bool LoadTexture(ID3D11Device* device, ShaderResourceTextureD3D11& texture, cons
 }
 
 //Create our samplerstate
-bool CreateSamplerState(ID3D11Device* device, ID3D11SamplerState*& samplerState)
+bool CreateSamplerState(ID3D11Device* device, SamplerD3D11& sampler)
 {
-	//Sampler description
-	D3D11_SAMPLER_DESC samplerDesc
-	{
-		samplerDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR,
-		samplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP,
-		samplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP,
-		samplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP,
-		samplerDesc.MipLODBias = 0,
-		samplerDesc.MaxAnisotropy = 1, //check this
-		samplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER, //Is this for shadows? MAybe have to turn on later?
-		samplerDesc.BorderColor[0] = 0,
-		samplerDesc.BorderColor[1] = 0,
-		samplerDesc.BorderColor[2] = 0,
-		samplerDesc.BorderColor[3] = 0,
-		samplerDesc.MinLOD = 0,
-		samplerDesc.MaxLOD = D3D11_FLOAT32_MAX
+	sampler.Initialize(device, D3D11_TEXTURE_ADDRESS_WRAP);
 
-	};
-
-	//Create samplerstate
-	HRESULT hr = device->CreateSamplerState(&samplerDesc, &samplerState);
-	return !(FAILED(hr));
+	return true;
 }
 
 //Create inputlayout
@@ -142,7 +123,7 @@ bool CreateIndexBuffer(ID3D11Device* device, IndexBufferD3D11& indexBuffer)
 
 //Setup for everything
 bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, ID3D11InputLayout*& inputLayout,
-		ShaderResourceTextureD3D11& texture, ID3D11SamplerState*& samplerState)
+		ShaderResourceTextureD3D11& texture, SamplerD3D11& sampler)
 {
 	std::string vShaderByteCode;
 	//Load Shader
@@ -160,7 +141,7 @@ bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexB
 	}
 
 	//Create our samplerstate
-	if (!CreateSamplerState(device, samplerState))
+	if (!CreateSamplerState(device, sampler))
 	{
 		std::cerr << "Error creating samplerstate!" << endl;
 		return false;

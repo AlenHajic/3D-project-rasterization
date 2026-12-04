@@ -1,2 +1,5 @@
-﻿  ShaderResourceTextureD3D11.cpp
+﻿  Main.cpp
+  PipelineHelper.cpp
+  SamplerD3D11.cpp
+  Generating Code...
   RasterizerDemo.vcxproj -> C:\Users\Hajic\OneDrive - BTH Student\Documents\3D-prog\Project\RasterizerDemo\x64\Debug\RasterizerDemo.exe

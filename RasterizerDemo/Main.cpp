@@ -15,6 +15,7 @@
 #include "ConstantBufferD3D11.h"
 
 #include "ShaderResourceTextureD3D11.h"
+#include "SamplerD3D11.h"
 
 #define _CRTDBG_MAP_ALLOC
 
@@ -23,7 +24,7 @@ using namespace DirectX;
 void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 			ID3D11DepthStencilView* dsView, D3D11_VIEWPORT& viewport, ID3D11VertexShader* vShader,
 	ID3D11PixelShader* pShader, ID3D11InputLayout* inputLayout, const VertexBufferD3D11& vertexBuffer, const IndexBufferD3D11& indexBuffer,
-	       const ShaderResourceTextureD3D11& texture, ID3D11SamplerState* samplerState)
+	       const ShaderResourceTextureD3D11& texture, const SamplerD3D11& sampler)
 {
 	float clearColour[4] = { 0, 0, 0, 0 };
 	immediateContext->ClearRenderTargetView(rtv, clearColour);
@@ -45,10 +46,12 @@ void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 
 	immediateContext->PSSetShader(pShader, nullptr, 0);
 
+	//Bind the shader resource view to the PS stage (t0)
 	ID3D11ShaderResourceView* srv = texture.GetSRV();
-
 	immediateContext->PSSetShaderResources(0, 1, &srv);
 
+	//Bind the sampler state to the PS stage (s0)
+	ID3D11SamplerState* samplerState = sampler.GetSamplerState();
 	immediateContext->PSSetSamplers(0, 1, &samplerState);
 
 	immediateContext->OMSetRenderTargets(1, &rtv, dsView);
@@ -79,7 +82,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	ID3D11RenderTargetView* rtv;
 
 	ShaderResourceTextureD3D11 texture;
-	ID3D11SamplerState* samplerState;
+	SamplerD3D11 sampler;
 
 	ID3D11Texture2D* dsTexture;
 	ID3D11DepthStencilView* dsView;
@@ -106,7 +109,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 	//setting up various things lmao
 	if (!SetupPipeline(device, vertexBuffer, indexBuffer, vShader, pShader, inputLayout,
-		texture, samplerState))
+		texture, sampler))
 	{
 		std::cerr << "Failed to setup pipeline!" << std::endl;
 		return -1;
@@ -155,7 +158,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		VSConstBuffer.UpdateBuffer(immediateContext, matrixList);
 
 		Render(immediateContext, rtv, dsView, viewport,
-			vShader, pShader, inputLayout, vertexBuffer, indexBuffer, texture, samplerState);
+			vShader, pShader, inputLayout, vertexBuffer, indexBuffer, texture, sampler);
 
 		swapChain->Present(0, 0);
 	}
@@ -167,7 +170,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	vShader->Release();
 	dsView->Release();
 	dsTexture->Release();
-	samplerState->Release();
 	rtv->Release();
 	swapChain->Release();
 	immediateContext->Release();

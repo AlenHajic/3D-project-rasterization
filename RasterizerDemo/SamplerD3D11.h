@@ -2,6 +2,7 @@
 
 #include <optional> // Needs C++ 17 or higher
 #include <array>
+#include <stdexcept>
 
 #include <d3d11_4.h>
 
@@ -13,7 +14,7 @@ private:
 public:
 	SamplerD3D11() = default;
 	SamplerD3D11(ID3D11Device* device, D3D11_TEXTURE_ADDRESS_MODE adressMode,
-		std::optional<std::array<float, 4>> borderColour = std::nullopt);
+		std::optional<std::array<float, 4>> borderColour = std::nullopt); //optional means can create sampler with color or without, it's otpional so to say
 	~SamplerD3D11();
 	SamplerD3D11(const SamplerD3D11& other) = delete;
 	SamplerD3D11& operator=(const SamplerD3D11& other) = delete;
