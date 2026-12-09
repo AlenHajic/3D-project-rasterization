@@ -9,52 +9,10 @@
 using namespace std;
 
 //Load shaders? Check a little more
-bool LoadShaders(ID3D11Device* device, ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, std::string& vShaderByteCode)
+bool LoadShaders(ID3D11Device* device, ShaderD3D11& vShader, ShaderD3D11& pShader)
 {
-	std::string shaderData;
-	std::ifstream reader;
-	reader.open("VertexShader.cso", std::ios::binary | std::ios::ate);
-	if (!reader.is_open())
-	{
-		std::cerr << "Could not open VS file!" << std::endl;
-		return false;
-	}
-
-	reader.seekg(0, std::ios::end);
-	shaderData.reserve(static_cast<unsigned int>(reader.tellg()));
-	reader.seekg(0, std::ios::beg);
-
-	shaderData.assign((std::istreambuf_iterator<char>(reader)),
-		std::istreambuf_iterator<char>());
-
-	if (FAILED(device->CreateVertexShader(shaderData.c_str(), shaderData.length(), nullptr, &vShader)))
-	{
-		std::cerr << "Failed to create vertex shader!" << std::endl;
-		return false;
-	}
-
-	vShaderByteCode = shaderData;
-	shaderData.clear();
-	reader.close();
-	reader.open("PixelShader.cso", std::ios::binary | std::ios::ate);
-	if (!reader.is_open())
-	{
-		std::cerr << "Could not open PS file!" << std::endl;
-		return false;
-	}
-
-	reader.seekg(0, std::ios::end);
-	shaderData.reserve(static_cast<unsigned int>(reader.tellg()));
-	reader.seekg(0, std::ios::beg);
-
-	shaderData.assign((std::istreambuf_iterator<char>(reader)),
-		std::istreambuf_iterator<char>());
-
-	if (FAILED(device->CreatePixelShader(shaderData.c_str(), shaderData.length(), nullptr, &pShader)))
-	{
-		std::cerr << "Failed to create pixel shader!" << std::endl;
-		return false;
-	}
+	vShader.Initialize(device, ShaderType::VERTEX_SHADER, "VertexShader.cso");
+	pShader.Initialize(device, ShaderType::PIXEL_SHADER, "PixelShader.cso");
 
 	return true;
 }
@@ -76,7 +34,7 @@ bool CreateSamplerState(ID3D11Device* device, SamplerD3D11& sampler)
 }
 
 //Create inputlayout
-bool CreateInputLayout(ID3D11Device* device, ID3D11InputLayout*& inputLayout, const std::string& vShaderByteCode)
+bool CreateInputLayout(ID3D11Device* device, ID3D11InputLayout*& inputLayout, const ShaderD3D11& vShader)
 {
 	//Input layout description
 	D3D11_INPUT_ELEMENT_DESC inputDesc[3] =
@@ -87,7 +45,7 @@ bool CreateInputLayout(ID3D11Device* device, ID3D11InputLayout*& inputLayout, co
 	};
 
 	//Create inputlayout
-	HRESULT hr = device->CreateInputLayout(inputDesc, 3, vShaderByteCode.c_str(), vShaderByteCode.length(), &inputLayout);
+	HRESULT hr = device->CreateInputLayout(inputDesc, 3, vShader.GetShaderByteData(), vShader.GetShaderByteSize(), &inputLayout);
 
 	return !FAILED(hr);
 }
@@ -122,12 +80,12 @@ bool CreateIndexBuffer(ID3D11Device* device, IndexBufferD3D11& indexBuffer)
 }
 
 //Setup for everything
-bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ID3D11VertexShader*& vShader, ID3D11PixelShader*& pShader, ID3D11InputLayout*& inputLayout,
+bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ShaderD3D11& vShader, ShaderD3D11& pShader, ID3D11InputLayout*& inputLayout,
 		ShaderResourceTextureD3D11& texture, SamplerD3D11& sampler)
 {
 	std::string vShaderByteCode;
 	//Load Shader
-	if (!LoadShaders(device, vShader, pShader, vShaderByteCode))
+	if (!LoadShaders(device, vShader, pShader))
 	{
 		std::cerr << "Error loading shaders!" << std::endl;
 		return false;
@@ -148,7 +106,7 @@ bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexB
 	}
 
 	//Create input layout
-	if (!CreateInputLayout(device, inputLayout, vShaderByteCode))
+	if (!CreateInputLayout(device, inputLayout, vShader))
 	{
 		std::cerr << "Error creating input layout!" << std::endl;
 		return false;

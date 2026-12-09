@@ -17,13 +17,15 @@
 #include "ShaderResourceTextureD3D11.h"
 #include "SamplerD3D11.h"
 
+#include "ShaderD3D11.h"
+
 #define _CRTDBG_MAP_ALLOC
 
 using namespace DirectX;
 
 void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
-			ID3D11DepthStencilView* dsView, D3D11_VIEWPORT& viewport, ID3D11VertexShader* vShader,
-	ID3D11PixelShader* pShader, ID3D11InputLayout* inputLayout, const VertexBufferD3D11& vertexBuffer, const IndexBufferD3D11& indexBuffer,
+			ID3D11DepthStencilView* dsView, D3D11_VIEWPORT& viewport, const ShaderD3D11& vShader,
+	const ShaderD3D11& pShader, ID3D11InputLayout* inputLayout, const VertexBufferD3D11& vertexBuffer, const IndexBufferD3D11& indexBuffer,
 	       const ShaderResourceTextureD3D11& texture, const SamplerD3D11& sampler)
 {
 	float clearColour[4] = { 0, 0, 0, 0 };
@@ -40,11 +42,11 @@ void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 	immediateContext->IASetInputLayout(inputLayout);
 	immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-	immediateContext->VSSetShader(vShader, nullptr, 0);
+	vShader.BindShader(immediateContext);
 
 	immediateContext->RSSetViewports(1, &viewport);
 
-	immediateContext->PSSetShader(pShader, nullptr, 0);
+	pShader.BindShader(immediateContext);
 
 	//Bind the shader resource view to the PS stage (t0)
 	ID3D11ShaderResourceView* srv = texture.GetSRV();
@@ -89,8 +91,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 	D3D11_VIEWPORT viewport;
 
-	ID3D11VertexShader* vShader;
-	ID3D11PixelShader* pShader;
+	ShaderD3D11 vShader;
+	ShaderD3D11 pShader;
 
 	ID3D11InputLayout* inputLayout;
 
@@ -166,8 +168,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	/*vertexBuffer.~VertexBufferD3D11();*/  //destuctor calls itself automatically
 	//VS and PS constantbuffer are destroyed by themselves
 	inputLayout->Release();
-	pShader->Release();
-	vShader->Release();
 	dsView->Release();
 	dsTexture->Release();
 	rtv->Release();

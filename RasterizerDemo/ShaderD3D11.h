@@ -1,6 +1,8 @@
 #pragma once
 
 #include <d3d11_4.h>
+#include <stdexcept>
+#include <string>
 
 enum class ShaderType
 {
@@ -16,7 +18,7 @@ class ShaderD3D11
 {
 private:
 
-	ShaderType type;
+	ShaderType type = ShaderType::VERTEX_SHADER;
 
 	union
 	{
@@ -28,7 +30,7 @@ private:
 		ID3D11ComputeShader* compute;
 	} shader;
 
-	ID3DBlob* shaderBlob = nullptr;
+	ID3DBlob* shaderBlob = nullptr; //holds our bytecode
 
 public:
 	ShaderD3D11() = default;
