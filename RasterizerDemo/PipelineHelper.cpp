@@ -34,20 +34,15 @@ bool CreateSamplerState(ID3D11Device* device, SamplerD3D11& sampler)
 }
 
 //Create inputlayout
-bool CreateInputLayout(ID3D11Device* device, ID3D11InputLayout*& inputLayout, const ShaderD3D11& vShader)
+bool CreateInputLayout(ID3D11Device* device, InputLayoutD3D11& inputLayout, const ShaderD3D11& vShader)
 {
-	//Input layout description
-	D3D11_INPUT_ELEMENT_DESC inputDesc[3] =
-	{
-		{"SV_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D11_INPUT_PER_VERTEX_DATA, 0},
-		{"UV", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D11_INPUT_PER_VERTEX_DATA, 0}
-	};
+	inputLayout.AddInputElement("SV_POSITION", DXGI_FORMAT_R32G32B32_FLOAT);
+	inputLayout.AddInputElement("NORMAL", DXGI_FORMAT_R32G32B32_FLOAT);
+	inputLayout.AddInputElement("UV", DXGI_FORMAT_R32G32_FLOAT);
 
-	//Create inputlayout
-	HRESULT hr = device->CreateInputLayout(inputDesc, 3, vShader.GetShaderByteData(), vShader.GetShaderByteSize(), &inputLayout);
+	inputLayout.FinalizeInputLayout(device, vShader.GetShaderByteData(), vShader.GetShaderByteSize());
 
-	return !FAILED(hr);
+	return true;
 }
 
 //Create vertex buffer
@@ -76,11 +71,12 @@ bool CreateIndexBuffer(ID3D11Device* device, IndexBufferD3D11& indexBuffer)
 	};
 
 	indexBuffer.Initialize(device, sizeof(indices) / sizeof(uint32_t), indices);
+
 	return true;
 }
 
 //Setup for everything
-bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ShaderD3D11& vShader, ShaderD3D11& pShader, ID3D11InputLayout*& inputLayout,
+bool SetupPipeline(ID3D11Device* device, VertexBufferD3D11& vertexBuffer, IndexBufferD3D11& indexBuffer,  ShaderD3D11& vShader, ShaderD3D11& pShader, InputLayoutD3D11& inputLayout,
 		ShaderResourceTextureD3D11& texture, SamplerD3D11& sampler)
 {
 	std::string vShaderByteCode;

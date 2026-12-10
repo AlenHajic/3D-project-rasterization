@@ -2,14 +2,15 @@
 
 #include <string>
 #include <vector>
+#include <stdexcept>
 
 #include <d3d11_4.h>
 
 class InputLayoutD3D11
 {
 private:
-	std::vector<std::string> semanticNames; // Needed to store the semantic names of the element descs
-	std::vector<D3D11_INPUT_ELEMENT_DESC> elements;
+	std::vector<std::string> semanticNames; // Needed to store the semantic names of the element descs , 0 = SV_POSITIONS, 1 = NORMAL, 2 = UV
+	std::vector<D3D11_INPUT_ELEMENT_DESC> elements; //vectors have their own destructors
 	ID3D11InputLayout* inputLayout = nullptr;
 
 public:
