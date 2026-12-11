@@ -55,28 +55,11 @@ bool CreateRenderTargetView(ID3D11Device* device, IDXGISwapChain* swapChain, ID3
 }
 
 //Creating depth stencil
-bool CreateDepthStencil(ID3D11Device* device, UINT width, UINT height, ID3D11Texture2D*& dsTexture, ID3D11DepthStencilView*& dsView)
+bool CreateDepthStencil(ID3D11Device* device, UINT width, UINT height, DepthBufferD3D11& depthBuffer)
 {
-	D3D11_TEXTURE2D_DESC textureDesc;
-	textureDesc.Width = width;
-	textureDesc.Height = height;
-	textureDesc.MipLevels = 1;
-	textureDesc.ArraySize = 1;
-	textureDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	textureDesc.SampleDesc.Count = 1;
-	textureDesc.SampleDesc.Quality = 0;
-	textureDesc.Usage = D3D11_USAGE_DEFAULT;
-	textureDesc.BindFlags = D3D11_BIND_DEPTH_STENCIL;
-	textureDesc.CPUAccessFlags = 0;
-	textureDesc.MiscFlags = 0;
-	if (FAILED(device->CreateTexture2D(&textureDesc, nullptr, &dsTexture)))
-	{
-		std::cerr << "Failed to create depth stencil texture!" << std::endl;
-		return false;
-	}
+	depthBuffer.Initialize(device, width, height);
 
-	HRESULT hr = device->CreateDepthStencilView(dsTexture, 0, &dsView);
-	return !(FAILED(hr));
+	return true;
 }
 
 void SetViewport(D3D11_VIEWPORT& viewport, UINT width, UINT height)
@@ -91,7 +74,7 @@ void SetViewport(D3D11_VIEWPORT& viewport, UINT width, UINT height)
 
 bool SetupD3D11(UINT width, UINT height, HWND window, ID3D11Device*& device,
 	ID3D11DeviceContext*& immediateContext, IDXGISwapChain*& swapChain, ID3D11RenderTargetView*& rtv,
-	ID3D11Texture2D*& dsTexture, ID3D11DepthStencilView*& dsView, D3D11_VIEWPORT& viewport)
+	DepthBufferD3D11& depthBuffer, D3D11_VIEWPORT& viewport)
 {
 	if (!CreateInterfaces(device, immediateContext, swapChain, width, height, window))
 	{
@@ -105,7 +88,7 @@ bool SetupD3D11(UINT width, UINT height, HWND window, ID3D11Device*& device,
 		return false;
 	}
 
-	if (!CreateDepthStencil(device, width, height, dsTexture, dsView))
+	if (!CreateDepthStencil(device, width, height, depthBuffer))
 	{
 		std::cerr << "Error creating depth stencil view!" << std::endl;
 		return false;

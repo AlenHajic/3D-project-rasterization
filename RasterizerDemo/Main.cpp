@@ -13,6 +13,9 @@
 #include "VertexBufferD3D11.h"
 #include "IndexBufferD3D11.h"
 #include "ConstantBufferD3D11.h"
+#include "DepthBufferD3D11.h"
+
+#include "RenderTargetD3D11.h"
 
 #include "ShaderResourceTextureD3D11.h"
 #include "SamplerD3D11.h"
@@ -26,13 +29,13 @@
 using namespace DirectX;
 
 void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
-			ID3D11DepthStencilView* dsView, D3D11_VIEWPORT& viewport, const ShaderD3D11& vShader,
+			const DepthBufferD3D11& depthbuffer, D3D11_VIEWPORT& viewport, const ShaderD3D11& vShader,
 	const ShaderD3D11& pShader, const InputLayoutD3D11& inputLayout, const VertexBufferD3D11& vertexBuffer, const IndexBufferD3D11& indexBuffer,
 	       const ShaderResourceTextureD3D11& texture, const SamplerD3D11& sampler)
 {
 	float clearColour[4] = { 0, 0, 0, 0 };
 	immediateContext->ClearRenderTargetView(rtv, clearColour);
-	immediateContext->ClearDepthStencilView(dsView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+	immediateContext->ClearDepthStencilView(depthbuffer.GetDSV(0), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
 
 	UINT stride = vertexBuffer.GetVertexSize();
 	UINT offset = 0;
@@ -58,7 +61,7 @@ void Render(ID3D11DeviceContext* immediateContext, ID3D11RenderTargetView* rtv,
 	ID3D11SamplerState* samplerState = sampler.GetSamplerState();
 	immediateContext->PSSetSamplers(0, 1, &samplerState);
 
-	immediateContext->OMSetRenderTargets(1, &rtv, dsView);
+	immediateContext->OMSetRenderTargets(1, &rtv, depthbuffer.GetDSV(0));
 
 	immediateContext->DrawIndexed(static_cast<UINT>(indexBuffer.GetNrOfIndices()), 0, 0);
 }
@@ -88,8 +91,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	ShaderResourceTextureD3D11 texture;
 	SamplerD3D11 sampler;
 
-	ID3D11Texture2D* dsTexture;
-	ID3D11DepthStencilView* dsView;
+	DepthBufferD3D11 depthBuffer;
 
 	D3D11_VIEWPORT viewport;
 
@@ -105,11 +107,13 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	ConstantBufferD3D11 PSConstBuffer;
 
 	//setting up d3d11
-	if (!SetupD3D11(WIDTH, HEIGHT, window, device, immediateContext, swapChain, rtv, dsTexture, dsView, viewport))
+	if (!SetupD3D11(WIDTH, HEIGHT, window, device, immediateContext, swapChain, rtv, depthBuffer, viewport))
 	{
 		std::cerr << "Failed to setup d3d11!" << std::endl;
 		return -1;
 	}
+
+
 
 	//setting up various things lmao
 	if (!SetupPipeline(device, vertexBuffer, indexBuffer, vShader, pShader, inputLayout,
@@ -161,7 +165,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 		VSConstBuffer.UpdateBuffer(immediateContext, matrixList);
 
-		Render(immediateContext, rtv, dsView, viewport,
+		Render(immediateContext, rtv, depthBuffer, viewport,
 			vShader, pShader, inputLayout, vertexBuffer, indexBuffer, texture, sampler);
 
 		swapChain->Present(0, 0);
@@ -169,8 +173,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 	/*vertexBuffer.~VertexBufferD3D11();*/  //destuctor calls itself automatically
 	//VS and PS constantbuffer are destroyed by themselves
-	dsView->Release();
-	dsTexture->Release();
 	rtv->Release();
 	swapChain->Release();
 	immediateContext->Release();

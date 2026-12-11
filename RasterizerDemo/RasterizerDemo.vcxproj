@@ -154,11 +154,13 @@
     <ClCompile Include="ConstantBufferD3D11.cpp" />
     <ClCompile Include="ConstantBufferHelper.cpp" />
     <ClCompile Include="D3D11Helper.cpp" />
+    <ClCompile Include="DepthBufferD3D11.cpp" />
     <ClCompile Include="IndexBufferD3D11.cpp" />
     <ClCompile Include="InputLayoutD3D11.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="MatricesHelper.cpp" />
     <ClCompile Include="PipelineHelper.cpp" />
+    <ClCompile Include="RenderTargetD3D11.cpp" />
     <ClCompile Include="SamplerD3D11.cpp" />
     <ClCompile Include="ShaderD3D11.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>

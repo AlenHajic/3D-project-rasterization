@@ -2,6 +2,8 @@
 
 #include <d3d11_4.h>
 
+#include "stdexcept"
+
 class RenderTargetD3D11
 {
 private:
